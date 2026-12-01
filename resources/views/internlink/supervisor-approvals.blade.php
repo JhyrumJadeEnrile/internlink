@@ -1,0 +1,9 @@
+@extends('layouts.dashboard')
+@section('title','Time Log Approval | InternLink')
+@section('dashboard-nav')
+<a href="{{ url('/supervisor') }}">Dashboard</a><a class="active" href="{{ route('supervisor.approvals') }}">Approvals</a><a href="{{ route('supervisor.company') }}">Company</a><a href="{{ route('supervisor.profile') }}">Profile</a><a href="{{ route('supervisor.messages') }}">Messages</a>
+@endsection
+@section('content')
+<section class="hero"><h1>Time Log Approval</h1><p class="muted">Review location and photo stamped logs before approving hours.</p></section>
+<section class="card"><div class="table-wrap"><table><thead><tr><th>Student</th><th>Date</th><th>Time</th><th>Hours</th><th>Evidence</th><th>Status</th><th>Action</th></tr></thead><tbody>@php $logs=$placements->flatMap(fn($placement)=>$placement->timeLogs); @endphp@forelse($logs as $log)<tr><td>{{ $log->student->name }}</td><td>{{ $log->work_date->format('M j, Y') }}</td><td>{{ substr($log->clock_in,0,5) }}–{{ substr($log->clock_out,0,5) }}</td><td>{{ $log->hours }}</td><td>@if($log->photo_path)<a href="{{ route('time-logs.evidence',$log) }}">View photo</a>@elseif($log->latitude !== null){{ $log->latitude }}, {{ $log->longitude }}@else —@endif</td><td>{{ ucfirst($log->status) }}</td><td>@if($log->status==='pending')<form method="POST" action="{{ route('time-logs.review',$log) }}" class="inline-review">@csrf @method('PATCH')<input name="remarks" maxlength="2000" placeholder="Required if returned"><button class="btn-approve" name="status" value="approved">Approve</button><button class="btn-return" name="status" value="returned">Return</button></form>@else{{ $log->remarks ?: '—' }}@endif</td></tr>@empty<tr><td colspan="7" class="muted">No time logs submitted.</td></tr>@endforelse</tbody></table></div></section>
+@endsection
